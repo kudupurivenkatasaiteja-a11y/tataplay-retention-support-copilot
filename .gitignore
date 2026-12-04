@@ -1,0 +1,8 @@
+.venv/
+.venv_test/
+__pycache__/
+*.py[cod]
+.env
+.ipynb_checkpoints/
+data/raw/
+*.db-journal
