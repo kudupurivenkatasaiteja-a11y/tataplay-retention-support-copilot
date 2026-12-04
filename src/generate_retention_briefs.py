@@ -9,6 +9,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 sys.path.insert(0, str(BASE_DIR))
 
+from llm_client import call_llm
+
 import mock_llm
 
 DATA_DIR = BASE_DIR / "data"
@@ -92,35 +94,6 @@ with open(policy_file, "r", encoding="utf-8") as file:
 
 print("\nRetention policy loaded successfully!")
 print(retention_policy[:300])
-
-# Call the mock AI with retry handling
-def call_llm(messages, max_retries=3):
-
-    for attempt in range(max_retries):
-        response = mock_llm.post(
-            "https://openrouter.ai/api/v1/chat/completions",
-            headers={"Authorization": "Bearer test"},
-            json={
-                "model": "mock-model",
-                "messages": messages,
-                "temperature": 0
-            },
-            timeout=30
-        )
-
-        if response.status_code == 429:
-            print("Rate limit reached. Retrying...")
-            continue
-
-        if response.status_code != 200:
-            raise RuntimeError(
-                f"Mock AI error: {response.status_code}"
-            )
-
-        return response.json()["choices"][0]["message"]["content"]
-
-    raise RuntimeError("Maximum retries reached")
-
 
 # Generate one retention brief
 def generate_brief(row):

@@ -13,37 +13,9 @@ OUTPUT_DIR = BASE_DIR / "outputs"
 
 sys.path.insert(0, str(BASE_DIR))
 
+from llm_client import call_llm
+
 import mock_llm
-
-def call_llm(messages, max_retries=5):
-    """Call the mock LLM and retry when rate limited."""
-
-    for attempt in range(max_retries):
-        response = mock_llm.post(
-            url=mock_llm.URL,
-            headers={"Authorization": "Bearer local-mock-key"},
-            json={
-                "model": "mock-model",
-                "messages": messages
-            },
-            timeout=30
-        )
-
-        if response.status_code == 429:
-            print("Rate limit reached. Retrying...")
-            continue
-
-        if response.status_code != 200:
-            raise RuntimeError(
-                f"LLM request failed: {response.status_code}"
-            )
-
-        return response.json()["choices"][0]["message"]["content"].strip()
-
-    raise RuntimeError("LLM request failed after retries")
-
-
-
 
 def retrieve_policy(question, policies):
     """Find the most relevant policy using keywords and synonyms."""

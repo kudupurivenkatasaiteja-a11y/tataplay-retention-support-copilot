@@ -75,23 +75,8 @@ Run the following commands from the project root directory using PowerShell:
    python src/segment_subscribers.py
    ```
 
-10. Classify support tickets and extract structured information:
+python copilot.py```
 
-    ```powershell
-    python src/support_copilot.py
-    ```
-
-11. Evaluate policy retrieval:
-
-    ```powershell
-    python src/rag_evaluation.py
-    ```
-
-12. Generate retention briefs:
-
-    ```powershell
-    python src/generate_retention_briefs.py
-    ```
 
 The supplied `generate_data.py` and `mock_llm.py` files are used without modification.
 
@@ -340,7 +325,7 @@ Assigned retention priority using the selected model threshold:
 - `outputs/retention_priority.csv`
 
 ## Part D - Support Copilot
-
+The shared `llm_client.py` module handles LLM requests, supports the offline mock mode by default, and includes retry handling for rate limits. The root-level `copilot.py` script runs ticket classification, RAG evaluation, and retention brief generation in sequence.
 Developed an offline support copilot using the supplied deterministic mock LLM.
 
 ### 1. Ticket Classification

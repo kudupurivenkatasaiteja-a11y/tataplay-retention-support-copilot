@@ -8,6 +8,8 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
 
+from llm_client import call_llm
+
 import pandas as pd
 import mock_llm
 
@@ -16,35 +18,6 @@ RAW_DIR = BASE_DIR / "data" / "raw"
 OUTPUT_DIR = BASE_DIR / "outputs"
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-
-# Call the mock LLM with retry handling
-def call_llm(messages, max_retries=3):
-
-    for attempt in range(max_retries):
-        response = mock_llm.post(
-            mock_llm.URL,
-            headers={"Authorization": "Bearer anything"},
-            json={
-                "model": "mock-model",
-                "messages": messages
-            },
-            timeout=30
-        )
-
-        # Retry when the API is rate-limited
-        if response.status_code == 429:
-            print("Rate limit reached. Retrying...")
-            continue
-
-        if response.status_code != 200:
-            raise RuntimeError(
-                f"LLM request failed: HTTP {response.status_code}"
-            )
-
-        return response.json()["choices"][0]["message"]["content"]
-
-    raise RuntimeError("LLM request failed after retries")
 
 
 # Build the classifier prompt using few-shot examples
